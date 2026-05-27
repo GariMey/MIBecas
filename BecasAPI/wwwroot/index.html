@@ -1,0 +1,719 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BecasNet — Sistema de Gestión de Becas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e1a;
+            color: #e8edf5;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 260px;
+            min-height: 100vh;
+            background: #111827;
+            padding: 20px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .nav-item {
+            padding: 10px;
+            margin: 5px 0;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+
+            .nav-item:hover {
+                background: #1a2235;
+            }
+
+            .nav-item.active {
+                background: #4f7cff;
+            }
+
+        .main {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: #141c2e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #141c2e;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #2a3448;
+        }
+
+        .btn {
+            background: #4f7cff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        .btn-success {
+            background: #10b981;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: #8fa0bd;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            background: #1a2235;
+            border: 1px solid #2a3448;
+            border-radius: 6px;
+            color: white;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .page {
+            display: none;
+        }
+
+            .page.active {
+                display: block;
+            }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+
+        .badge-elegible {
+            background: rgba(16,185,129,0.15);
+            color: #34d399;
+        }
+
+        .badge-rechazado {
+            background: rgba(239,68,68,0.15);
+            color: #f87171;
+        }
+
+        .badge-borrador {
+            background: rgba(99,130,220,0.15);
+            color: #7fa4ff;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .alert-info {
+            background: rgba(59,130,246,0.12);
+            color: #93c5fd;
+        }
+
+        .alert-warn {
+            background: rgba(245,158,11,0.12);
+            color: #fcd34d;
+        }
+
+        .alert-success {
+            background: rgba(16,185,129,0.12);
+            color: #6ee7b7;
+        }
+
+        .alert-danger {
+            background: rgba(239,68,68,0.12);
+            color: #fca5a5;
+        }
+
+        .estudiante-card {
+            background: #1a2235;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+            .estudiante-card:hover {
+                background: #1e2a40;
+                transform: translateX(5px);
+            }
+
+        .estudiante-nombre {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .estudiante-info {
+            font-size: 12px;
+            color: #8fa0bd;
+            margin-top: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+            .modal.active {
+                display: flex;
+            }
+
+        .modal-content {
+            background: #141c2e;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #2a3448;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+
+        .info-label {
+            width: 150px;
+            color: #8fa0bd;
+        }
+
+        .info-value {
+            flex: 1;
+        }
+
+        .solicitud-item {
+            background: #1a2235;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .flex {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+            .search-bar input {
+                flex: 1;
+            }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">🏫 BecasNet</div>
+        <div class="nav-item active" onclick="showPage('dashboard')">📊 Panel General</div>
+        <div class="nav-item" onclick="showPage('solicitudes')">📋 Solicitudes</div>
+        <div class="nav-item" onclick="showPage('estudiantes')">👨‍🎓 Estudiantes</div>
+        <div class="nav-item" onclick="showPage('nueva-solicitud')">➕ Nueva Solicitud</div>
+    </div>
+    <div class="main">
+        <div class="topbar">
+            <h2 id="page-title">Panel General</h2>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="page-dashboard" class="page active">
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-value" id="statTotal">0</div><div>Solicitudes Totales</div></div>
+                <div class="stat-card"><div class="stat-value" id="statElegibles">0</div><div>Elegibles</div></div>
+                <div class="stat-card"><div class="stat-value" id="statRechazados">0</div><div>Rechazadas</div></div>
+                <div class="stat-card"><div class="stat-value" id="statEstudiantes">0</div><div>Estudiantes</div></div>
+            </div>
+            <div class="card">
+                <h3>Solicitudes Recientes</h3>
+                <div style="overflow-x: auto;">
+                    <table id="recientesTable">
+                        <thead><tr><th>ID</th><th>Estudiante</th><th>Carrera</th><th>Promedio</th><th>Estado</th></tr></thead>
+                        <tbody><tr><td colspan="5">Cargando...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Solicitudes -->
+        <div id="page-solicitudes" class="page">
+            <div class="card">
+                <h3>Gestión de Solicitudes</h3>
+                <div style="overflow-x: auto;">
+                    <table id="solicitudesTable">
+                        <thead><tr><th>ID</th><th>Estudiante</th><th>Carrera</th><th>Promedio</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead>
+                        <tbody><tr><td colspan="7">Cargando...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estudiantes -->
+        <div id="page-estudiantes" class="page">
+            <div class="card">
+                <h3>Gestión de Estudiantes</h3>
+                <div class="search-bar">
+                    <input type="text" id="buscarEstudianteInput" placeholder="Buscar por cédula o nombre...">
+                    <button class="btn" onclick="buscarEstudiantePorTexto()">🔍 Buscar</button>
+                    <button class="btn" onclick="cargarEstudiantes()">🔄 Actualizar</button>
+                </div>
+                <div id="estudiantesList"><div class="alert alert-info">Cargando estudiantes...</div></div>
+            </div>
+        </div>
+
+        <!-- Nueva Solicitud -->
+        <div id="page-nueva-solicitud" class="page">
+            <div class="card">
+                <h3>Nueva Solicitud de Beca</h3>
+                <div id="formMensaje" class="alert alert-info" style="display: none;"></div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Cédula del Estudiante *</label>
+                        <input type="text" id="newCedula" placeholder="1-1234-5678">
+                        <button class="btn btn-sm" style="margin-top:5px" onclick="buscarEstudiantePorCedulaForm()">🔍 Buscar Estudiante</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre Completo *</label>
+                        <input type="text" id="newNombre">
+                    </div>
+                    <div class="form-group">
+                        <label>Correo Electrónico *</label>
+                        <input type="email" id="newEmail">
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="text" id="newTelefono">
+                    </div>
+                    <div class="form-group">
+                        <label>Carrera *</label>
+                        <input type="text" id="newCarrera">
+                    </div>
+                    <div class="form-group">
+                        <label>Sede *</label>
+                        <input type="text" id="newSede">
+                    </div>
+                    <div class="form-group">
+                        <label>Facultad *</label>
+                        <input type="text" id="newFacultad">
+                    </div>
+                    <div class="form-group">
+                        <label>Promedio Declarado *</label>
+                        <input type="number" id="newPromedio" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Ingreso Familiar (₡) *</label>
+                        <input type="number" id="newIngresoFamiliar">
+                    </div>
+                    <div class="form-group">
+                        <label>Número de Dependientes *</label>
+                        <input type="number" id="newDependientes" value="1">
+                    </div>
+                </div>
+                <div class="flex" style="margin-top:20px">
+                    <button class="btn" onclick="limpiarFormulario()">🗑️ Limpiar</button>
+                    <button class="btn btn-success" onclick="guardarSolicitud()">💾 Guardar Solicitud</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="estudianteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Detalles del Estudiante</h3>
+                <button class="close-btn" onclick="cerrarModal()">&times;</button>
+            </div>
+            <div id="modalBody">Cargando...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:5144";
+
+        async function apiRequest(endpoint, method = 'GET', body = null) {
+            const options = { method, headers: { 'Content-Type': 'application/json' } };
+            if (body) options.body = JSON.stringify(body);
+            try {
+                const response = await fetch(`${API_URL}${endpoint}`, options);
+                return await response.json();
+            } catch (error) {
+                console.error('Error:', error);
+                return { success: false, message: error.message };
+            }
+        }
+
+        async function cargarDashboard() {
+            try {
+                const stats = await apiRequest('/api/solicitudes/estadisticas');
+                if (stats.success && stats.data) {
+                    const total = Object.values(stats.data).reduce((a, b) => a + b, 0);
+                    document.getElementById('statTotal').textContent = total;
+                    document.getElementById('statElegibles').textContent = stats.data.Elegible || 0;
+                    document.getElementById('statRechazados').textContent = stats.data.Rechazado || 0;
+                }
+                const estudiantes = await apiRequest('/api/estudiantes');
+                if (estudiantes.success && estudiantes.data) {
+                    document.getElementById('statEstudiantes').textContent = estudiantes.data.length;
+                }
+                const solicitudes = await apiRequest('/api/solicitudes');
+                if (solicitudes.success && solicitudes.data) {
+                    const table = document.getElementById('recientesTable');
+                    if (solicitudes.data.length === 0) {
+                        table.innerHTML = '<tbody><tr><td colspan="5">No hay solicitudes</td></tr></tbody>';
+                    } else {
+                        table.innerHTML = '<tbody>' + solicitudes.data.slice(0, 5).map(s => `
+                                <tr>
+                                    <td>#${s.id.substring(0, 8)}</td>
+                                    <td>${s.estudiante?.nombre || 'N/A'} ${s.estudiante?.apellidos || ''}</td>
+                                    <td>${s.datosAcademicos?.carrera || 'N/A'}</td>
+                                    <td>${s.datosAcademicos?.promedioDeclarado || 'N/A'}</td>
+                                    <td><span class="badge badge-elegible">${s.estado}</span></td>
+                                </tr>
+                            `).join('') + '</tbody>';
+                    }
+                }
+            } catch (error) { console.error(error); }
+        }
+
+        async function cargarSolicitudes() {
+            try {
+                const result = await apiRequest('/api/solicitudes');
+                if (result.success && result.data) {
+                    const table = document.getElementById('solicitudesTable');
+                    if (result.data.length === 0) {
+                        table.innerHTML = '<tbody><tr><td colspan="7">No hay solicitudes</td></tr></tbody>';
+                    } else {
+                        table.innerHTML = '<tbody>' + result.data.map(s => `
+                                <tr>
+                                    <td>#${s.id.substring(0, 8)}</td>
+                                    <td>${s.estudiante?.nombre || 'N/A'} ${s.estudiante?.apellidos || ''}</td>
+                                    <td>${s.datosAcademicos?.carrera || 'N/A'}</td>
+                                    <td>${s.datosAcademicos?.promedioDeclarado || 'N/A'}</td>
+                                    <td><span class="badge badge-elegible">${s.estado}</span></td>
+                                    <td>${new Date(s.fechaCreacion).toLocaleDateString()}</td>
+                                    <td><button class="btn btn-sm" onclick="verDetallesSolicitud('${s.id}')">📄 Ver</button></td>
+                                </tr>
+                            `).join('') + '</tbody>';
+                    }
+                }
+            } catch (error) { console.error(error); }
+        }
+
+        async function cargarEstudiantes() {
+            const result = await apiRequest('/api/estudiantes');
+            const container = document.getElementById('estudiantesList');
+            if (result.success && result.data) {
+                if (result.data.length === 0) {
+                    container.innerHTML = '<div class="alert alert-info">No hay estudiantes registrados</div>';
+                } else {
+                    container.innerHTML = result.data.map(e => `
+                            <div class="estudiante-card" onclick="verDetallesEstudiante('${e.id}')">
+                                <div class="estudiante-nombre">${e.nombre} ${e.apellidos}</div>
+                                <div class="estudiante-info">📧 ${e.email} | 🆔 ${e.cedula} | 📞 ${e.telefono || 'No registrado'}</div>
+                            </div>
+                        `).join('');
+                }
+            } else {
+                container.innerHTML = '<div class="alert alert-danger">Error cargando estudiantes</div>';
+            }
+        }
+
+        async function buscarEstudiantePorTexto() {
+            const texto = document.getElementById('buscarEstudianteInput').value.toLowerCase();
+            const result = await apiRequest('/api/estudiantes');
+            const container = document.getElementById('estudiantesList');
+            if (result.success && result.data) {
+                const filtrados = result.data.filter(e => e.cedula.toLowerCase().includes(texto) || e.nombre.toLowerCase().includes(texto) || e.apellidos.toLowerCase().includes(texto));
+                if (filtrados.length === 0) {
+                    container.innerHTML = '<div class="alert alert-info">No se encontraron estudiantes</div>';
+                } else {
+                    container.innerHTML = filtrados.map(e => `
+                            <div class="estudiante-card" onclick="verDetallesEstudiante('${e.id}')">
+                                <div class="estudiante-nombre">${e.nombre} ${e.apellidos}</div>
+                                <div class="estudiante-info">📧 ${e.email} | 🆔 ${e.cedula} | 📞 ${e.telefono || 'No registrado'}</div>
+                            </div>
+                        `).join('');
+                }
+            }
+        }
+
+        async function verDetallesEstudiante(id) {
+            const modal = document.getElementById('estudianteModal');
+            const modalBody = document.getElementById('modalBody');
+            modal.classList.add('active');
+            modalBody.innerHTML = 'Cargando...';
+            try {
+                const estudianteResult = await apiRequest(`/api/estudiantes/${id}`);
+                const solicitudesResult = await apiRequest(`/api/solicitudes/estudiante/${id}`);
+                if (estudianteResult.success && estudianteResult.data) {
+                    const e = estudianteResult.data;
+                    let html = `<div class="card"><h4>Información Personal</h4>
+                            <div class="info-row"><div class="info-label">Nombre:</div><div class="info-value">${e.nombre} ${e.apellidos}</div></div>
+                            <div class="info-row"><div class="info-label">Cédula:</div><div class="info-value">${e.cedula}</div></div>
+                            <div class="info-row"><div class="info-label">Email:</div><div class="info-value">${e.email}</div></div>
+                            <div class="info-row"><div class="info-label">Teléfono:</div><div class="info-value">${e.telefono || 'No registrado'}</div></div>
+                        </div>`;
+                    if (solicitudesResult.success && solicitudesResult.data && solicitudesResult.data.length > 0) {
+                        html += `<div class="card"><h4>Solicitudes de Beca</h4>`;
+                        for (const s of solicitudesResult.data) {
+                            html += `<div class="solicitud-item">
+                                    <div class="info-row"><div class="info-label">Estado:</div><div class="info-value"><span class="badge badge-elegible">${s.estado}</span></div></div>
+                                    <div class="info-row"><div class="info-label">Carrera:</div><div class="info-value">${s.datosAcademicos?.carrera || 'N/A'}</div></div>
+                                    <div class="info-row"><div class="info-label">Promedio:</div><div class="info-value">${s.datosAcademicos?.promedioDeclarado || 'N/A'}</div></div>
+                                    <div class="info-row"><div class="info-label">Ingreso Familiar:</div><div class="info-value">₡${s.datosSocioeconomicos?.ingresoFamiliar?.toLocaleString() || 'N/A'}</div></div>
+                                    <div class="info-row"><div class="info-label">Dependientes:</div><div class="info-value">${s.datosSocioeconomicos?.numDependientes || 'N/A'}</div></div>
+                                </div>`;
+                        }
+                        html += `</div>`;
+                    } else {
+                        html += `<div class="card"><h4>Solicitudes de Beca</h4><p>No tiene solicitudes registradas</p></div>`;
+                    }
+                    modalBody.innerHTML = html;
+                } else {
+                    modalBody.innerHTML = '<div class="alert alert-danger">Error cargando datos</div>';
+                }
+            } catch (error) {
+                modalBody.innerHTML = '<div class="alert alert-danger">Error de conexión</div>';
+            }
+        }
+
+        async function verDetallesSolicitud(id) {
+            const modal = document.getElementById('estudianteModal');
+            const modalBody = document.getElementById('modalBody');
+            modal.classList.add('active');
+            modalBody.innerHTML = 'Cargando...';
+            const result = await apiRequest(`/api/solicitudes/${id}`);
+            if (result.success && result.data) {
+                const s = result.data;
+                const ingresoPerCapita = (s.datosSocioeconomicos?.ingresoFamiliar / (s.datosSocioeconomicos?.numDependientes || 1)) || 0;
+                const html = `
+                        <div class="card"><h4>Solicitud #${s.id.substring(0, 8)}</h4>
+                            <div class="info-row"><div class="info-label">Estado:</div><div class="info-value"><span class="badge badge-elegible">${s.estado}</span></div></div>
+                        </div>
+                        <div class="card"><h4>Datos Académicos</h4>
+                            <div class="info-row"><div class="info-label">Carrera:</div><div class="info-value">${s.datosAcademicos?.carrera || 'N/A'}</div></div>
+                            <div class="info-row"><div class="info-label">Sede:</div><div class="info-value">${s.datosAcademicos?.sede || 'N/A'}</div></div>
+                            <div class="info-row"><div class="info-label">Facultad:</div><div class="info-value">${s.datosAcademicos?.facultad || 'N/A'}</div></div>
+                            <div class="info-row"><div class="info-label">Promedio:</div><div class="info-value">${s.datosAcademicos?.promedioDeclarado || 'N/A'}</div></div>
+                        </div>
+                        <div class="card"><h4>Datos Socioeconómicos</h4>
+                            <div class="info-row"><div class="info-label">Ingreso Familiar:</div><div class="info-value">₡${s.datosSocioeconomicos?.ingresoFamiliar?.toLocaleString() || 'N/A'}</div></div>
+                            <div class="info-row"><div class="info-label">Dependientes:</div><div class="info-value">${s.datosSocioeconomicos?.numDependientes || 'N/A'}</div></div>
+                            <div class="info-row"><div class="info-label">Ingreso per cápita:</div><div class="info-value">₡${ingresoPerCapita.toLocaleString()}</div></div>
+                        </div>
+                        <div class="card"><h4>Información Adicional</h4>
+                            <div class="info-row"><div class="info-label">Fecha Creación:</div><div class="info-value">${new Date(s.fechaCreacion).toLocaleString()}</div></div>
+                        </div>
+                    `;
+                modalBody.innerHTML = html;
+            } else {
+                modalBody.innerHTML = '<div class="alert alert-danger">Error cargando la solicitud</div>';
+            }
+        }
+
+        function cerrarModal() {
+            document.getElementById('estudianteModal').classList.remove('active');
+        }
+
+        function mostrarMensaje(texto, tipo) {
+            const div = document.getElementById('formMensaje');
+            div.textContent = texto;
+            div.className = `alert alert-${tipo}`;
+            div.style.display = 'block';
+            setTimeout(() => div.style.display = 'none', 4000);
+        }
+
+        async function buscarEstudiantePorCedulaForm() {
+            const cedula = document.getElementById('newCedula').value.trim();
+            if (!cedula) { mostrarMensaje('Ingrese una cédula', 'warn'); return; }
+            const result = await apiRequest(`/api/estudiantes/cedula/${encodeURIComponent(cedula)}`);
+            if (result.success && result.data) {
+                document.getElementById('newNombre').value = `${result.data.nombre} ${result.data.apellidos}`;
+                document.getElementById('newEmail').value = result.data.email;
+                document.getElementById('newTelefono').value = result.data.telefono || '';
+                mostrarMensaje('Estudiante encontrado', 'success');
+            } else {
+                mostrarMensaje('Estudiante no encontrado. Complete los datos.', 'info');
+            }
+        }
+
+        async function guardarSolicitud() {
+            const cedula = document.getElementById('newCedula').value.trim();
+            const nombre = document.getElementById('newNombre').value.trim();
+            const email = document.getElementById('newEmail').value.trim();
+            if (!cedula || !nombre || !email) { mostrarMensaje('Complete cédula, nombre y email', 'warn'); return; }
+            mostrarMensaje('Guardando...', 'info');
+            const nombrePartes = nombre.split(' ');
+            const estudianteData = {
+                cedula: cedula,
+                nombre: nombrePartes[0] || '',
+                apellidos: nombrePartes.slice(1).join(' ') || '',
+                email: email,
+                telefono: document.getElementById('newTelefono').value || null
+            };
+            let estudianteId = null;
+            const buscar = await apiRequest(`/api/estudiantes/cedula/${encodeURIComponent(cedula)}`);
+            if (buscar.success && buscar.data) {
+                estudianteId = buscar.data.id;
+            } else {
+                const crear = await apiRequest('/api/estudiantes', 'POST', estudianteData);
+                if (crear.success && crear.data) estudianteId = crear.data.id;
+            }
+            if (!estudianteId) { mostrarMensaje('Error con el estudiante', 'danger'); return; }
+            const solicitudData = {
+                estudianteId: estudianteId,
+                datosAcademicos: {
+                    carrera: document.getElementById('newCarrera').value,
+                    sede: document.getElementById('newSede').value,
+                    facultad: document.getElementById('newFacultad').value,
+                    promedioDeclarado: parseFloat(document.getElementById('newPromedio').value) || 0
+                },
+                datosSocioeconomicos: {
+                    ingresoFamiliar: parseFloat(document.getElementById('newIngresoFamiliar').value) || 0,
+                    numDependientes: parseInt(document.getElementById('newDependientes').value) || 1
+                },
+                datosComplementarios: { tipoDiscapacidad: 'ninguna' }
+            };
+            const result = await apiRequest('/api/solicitudes', 'POST', solicitudData);
+            if (result.success) {
+                mostrarMensaje('Solicitud creada exitosamente', 'success');
+                limpiarFormulario();
+                cargarDashboard();
+                cargarSolicitudes();
+                cargarEstudiantes();
+            } else {
+                mostrarMensaje('Error: ' + (result.message || 'No se pudo crear'), 'danger');
+            }
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('newCedula').value = '';
+            document.getElementById('newNombre').value = '';
+            document.getElementById('newEmail').value = '';
+            document.getElementById('newTelefono').value = '';
+            document.getElementById('newCarrera').value = '';
+            document.getElementById('newSede').value = '';
+            document.getElementById('newFacultad').value = '';
+            document.getElementById('newPromedio').value = '';
+            document.getElementById('newIngresoFamiliar').value = '';
+            document.getElementById('newDependientes').value = '1';
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            const titles = { 'dashboard': 'Panel General', 'solicitudes': 'Gestión de Solicitudes', 'estudiantes': 'Gestión de Estudiantes', 'nueva-solicitud': 'Nueva Solicitud' };
+            document.getElementById('page-title').textContent = titles[pageId] || pageId;
+            if (pageId === 'solicitudes') cargarSolicitudes();
+            if (pageId === 'dashboard') cargarDashboard();
+            if (pageId === 'estudiantes') cargarEstudiantes();
+        }
+
+        document.getElementById('estudianteModal').addEventListener('click', function (e) { if (e.target === this) cerrarModal(); });
+
+        cargarDashboard();
+        cargarSolicitudes();
+        cargarEstudiantes();
+    </script>
+</body>
+</html>

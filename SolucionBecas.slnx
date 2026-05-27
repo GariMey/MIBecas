@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="BecasAPI/BecasAPI.csproj" />
+  <Project Path="BecasCore/BecasCore.csproj" />
+  <Project Path="BecasDTOs/BecasDTOs.csproj" />
+  <Project Path="BecasInfrastructure/BecasInfrastructure.csproj" />
+  <Project Path="BecasServices/BecasServices.csproj" />
+</Solution>
